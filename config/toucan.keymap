@@ -93,6 +93,17 @@
             bindings = <&bt_clear_all_macro>, <&bt_clear_macro>;
         };
 
+        // Like &lt, but "balanced": SYM + another key quickly gives the SYM
+        // layer when the other key is released before SYM, instead of
+        // Space + the base-layer key. Tap = SPACE, hold = SYM layer.
+        sym_lt: sym_lt {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&kp>;
+        };
+
         tmux_fkeys: tmux_fkeys {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -152,7 +163,7 @@
                 &kp ESC   &kp Q &kp W &kp E &kp R &kp T   &kp Y &kp U  &kp I     &kp O   &kp P    &kp BSPC
                 &kp TAB   &hml LGUI A &hml LALT S &hml LSHFT D &hml LCTRL F &kp G   &kp H &hmr RCTRL J &hmr RSHFT K &hmr RALT L &hmr RGUI SEMI &kp SQT
                 &kp LSHFT &kp Z &kp X &kp C &kp V &kp B   &kp N &kp M  &kp COMMA &kp DOT &kp FSLH &kp RSHFT
-                                &mo NUMPAD &lt NAV RET &tmux_fkeys FKEYS 0   &tmux_copy_mode &lt SYM SPACE &mo MEDIA
+                                &mo NUMPAD &lt NAV RET &tmux_fkeys FKEYS 0   &tmux_copy_mode &sym_lt SYM SPACE &mo MEDIA
             >;
         };
 
