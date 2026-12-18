@@ -110,15 +110,20 @@
             track-remainders;
         };
 
-        // Activates the MOU layer (layer index 6 in toucan.keymap) while a
-        // finger is touching the trackpad. If you ever renumber layers in
-        // toucan.keymap, update the index below to match MOU's new position.
-        is_touching_processor: is_touching_processor {
-            compatible = "zmk,input-processor-behaviors";
-            #input-processor-cells = <0>;
-
-            codes = <INPUT_BTN_TOUCH>;      // watch for the 'touch' pseudo button
-            bindings = <&mo 6>;             // Activate the MOU layer while held
+        // Enables the MOU layer while the trackpad sends events, and turns it
+        // off again 400 ms after the last event (see the listener below).
+        // Time-based on purpose: the old version released the layer on the
+        // touch-release event, and when that event was lost (e.g. it arrived
+        // while the NAV/SYM scroller chain was active) MOU stayed on.
+        // excluded-positions: keys the MOU layer itself uses (screenshot on
+        // position 17, the mouse buttons on the thumbs 36-41) must not turn
+        // the layer off when pressed.
+        // Used as: &zip_mou_layer <layer index of MOU in toucan.keymap> <ms>.
+        // If you ever renumber layers in toucan.keymap, update the index there.
+        zip_mou_layer: zip_mou_layer {
+            compatible = "zmk,input-processor-temp-layer";
+            #input-processor-cells = <2>;
+            excluded-positions = <17 36 37 38 39 40 41>;
         };
 
         swipe_button_mapper: swipe_button_mapper {
@@ -148,7 +153,7 @@
         compatible = "zmk,input-listener";
         status = "disabled";
         device = <&trackpad_split>;
-        input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>, <&is_touching_processor>, <&swipe_button_mapper>;
+        input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>, <&zip_mou_layer 6 400>, <&swipe_button_mapper>;
         scroller {
             layers = <1 2>;
             input-processors = <
